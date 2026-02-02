@@ -7,9 +7,6 @@ export class TransactionEntity {
   id: string;
 
   @Column()
-  productId: string;
-
-  @Column()
   amount: number;
 
   @Column({
@@ -18,9 +15,6 @@ export class TransactionEntity {
     default: TransactionStatus.PENDING,
   })
   status: TransactionStatus;
-
-  @Column({ nullable: true })
-  paymentSourceId?: string;
 
   @CreateDateColumn()
   createdAt: Date;

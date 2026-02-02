@@ -1,13 +1,7 @@
 import { Controller, Post, Body } from '@nestjs/common';
 import { TransactionApplicationService } from '../core/application/TransactionApplicationService';
 import { Transaction } from '../core/domain/entities/Transaction';
-
-// DTO for creating a transaction
-class CreateTransactionDto {
-  productId: string;
-  amount: number;
-  paymentToken: string;
-}
+import type { CreateTransactionDto } from './dto/CreateTransactionDTO';
 
 @Controller('transactions')
 export class TransactionsController {
