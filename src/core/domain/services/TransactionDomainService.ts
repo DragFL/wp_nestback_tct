@@ -1,45 +1,58 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Transaction, TransactionStatus } from '../entities/Transaction';
 import type { TransactionRepository } from '../ports/outbound/TransactionRepository';
-import type { TransactionService, CreateTransactionData } from '../ports/inbound/TransactionService';
-import type { ProductRepository } from '../ports/outbound/ProductRepository';
-import { WPClient } from '../../../infraestructure/clients/WPClient';
+import type { TransactionService } from '../ports/inbound/TransactionService';
 import { v4 as uuidv4 } from 'uuid';
+import { CreateTransactionData } from 'src/core/shared/dto/CreateTransactionDataDto';
+import type { TransactionProcessor } from '../ports/outbound/TransactionProcessor';
+import { WPTransactionData } from 'src/infraestructure/clients/WPdtos/WPCardTransactionDto';
+import { AxiosError } from 'axios';
 
 @Injectable()
 export class TransactionDomainService implements TransactionService {
   constructor(
     @Inject('TransactionRepository')
     private readonly transactionRepository: TransactionRepository,
-    @Inject('ProductRepository')
-    private readonly productRepository: ProductRepository,
-    private readonly wpClient: WPClient,
+    @Inject('TransactionProcessor')
+    private readonly transactionProcessor: TransactionProcessor,
   ) {}
 
-  async createTransaction(data: CreateTransactionData): Promise<Transaction> {
-    const { productId, amount, paymentToken } = data;
+  async executePayment(data: CreateTransactionData): Promise<WPTransactionData | undefined > {
+    
+    // 1) Tokenize card
+    try {
+    const cardToken = await this.transactionProcessor.tokenizeCard(data.cardData);
 
-    // 1. Get product and check stock (simplified logic)
-    // In a real scenario, you would fetch the product and perform more complex validation
-    // const product = await this.productRepository.findById(productId);
-    // if (!product || product.stock < 1) {
-    //   throw new Error('Product not available');
-    // }
+    // 2) Create payment source
+    const sourceId = await this.transactionProcessor.createPaymentSource({
+      cardToken,
+      email: data.email,
+      acceptanceToken1: data.acceptancceToken1,
+      acceptanceToken2: data.acceptancceToken2
+    });
 
-    // 2. Create payment source
-    const paymentSource = await this.wpClient.createPaymentSource(paymentToken);
+    // 3) Create transaction
+    const reference = `order-${Date.now()}`;
+    const transactionResponse = await this.transactionProcessor.createCardTransaction({
+      sourceId: sourceId.toString(),
+      email: data.email,
+      reference: reference,
+      acceptanceToken1: data.acceptancceToken1,
+      acceptanceToken2: data.acceptancceToken2
+    });
 
-    // 3. Create and save transaction
-    const newTransaction = new Transaction(
-      uuidv4(),
-      productId,
-      amount,
-      TransactionStatus.PENDING,
-      new Date(),
-      new Date(),
-      paymentSource.id,
-    );
+    return transactionResponse
+    } catch (err) {
 
-    return this.transactionRepository.create(newTransaction);
+      const error = err as AxiosError<any>;
+      console.error("Error creando transacción", error.response?.data);
+    }
   }
+
+  async createTransaction(data: CreateTransactionData): Promise<any> {
+    this.executePayment(data);
+  }
+
+
 }
+

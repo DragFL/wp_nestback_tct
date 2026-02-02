@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Transaction } from '../domain/entities/Transaction';
-import type { TransactionService, CreateTransactionData } from '../domain/ports/inbound/TransactionService';
+import type { TransactionService } from '../domain/ports/inbound/TransactionService';
+import { CreateTransactionDto } from 'src/transactions/dto/CreateTransactionDTO';
 
 @Injectable()
 export class TransactionApplicationService {
@@ -9,7 +10,9 @@ export class TransactionApplicationService {
     private readonly transactionService: TransactionService,
   ) {}
 
-  async createTransaction(data: CreateTransactionData): Promise<Transaction> {
+  async createTransaction(data: CreateTransactionDto): Promise<Transaction> {
+    //Here the external contract is converted to the internal
     return this.transactionService.createTransaction(data);
   }
+
 }

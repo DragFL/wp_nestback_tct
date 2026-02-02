@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ConfigModule } from '@nestjs/config'; // Import ConfigModule
 import { CoreModule } from './core/core.module';
 import { InfraestructureModule } from './infraestructure/infraestructure.module';
 import { ProductsModule } from './products/products.module';
@@ -9,6 +10,10 @@ import { TransactionsModule } from './transactions/transactions.module';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      isGlobal: true, // Makes the ConfigModule available everywhere
+      envFilePath: '.env', // Specify the path to your .env file
+    }),
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: 'localhost',

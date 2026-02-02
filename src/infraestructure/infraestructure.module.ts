@@ -4,17 +4,17 @@ import { HttpModule } from '@nestjs/axios';
 import { ProductEntity } from './typeorm/entities/ProductEntity';
 import { TransactionEntity } from './typeorm/entities/TransactionEntity';
 import { PostgresProductRepository } from './typeorm/repositories/PostgresProductRepository';
-import { ProductRepository } from '../core/domain/ports/outbound/ProductRepository';
 import { PostgresTransactionRepository } from './typeorm/repositories/PostgresTransactionRepository';
-import { TransactionRepository } from '../core/domain/ports/outbound/TransactionRepository';
 import { DatabaseModule } from './database/database.module';
 import { WPClient } from './clients/WPClient';
+import { ConfigModule } from '@nestjs/config';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([ProductEntity, TransactionEntity]),
     DatabaseModule,
     HttpModule,
+    ConfigModule,
   ],
   providers: [
     {
@@ -25,8 +25,11 @@ import { WPClient } from './clients/WPClient';
       provide: 'TransactionRepository',
       useClass: PostgresTransactionRepository,
     },
-    WPClient,
+    {
+      provide: 'TransactionProcessor',
+      useClass: WPClient,
+    },
   ],
-  exports: ['ProductRepository', 'TransactionRepository', WPClient],
+  exports: ['ProductRepository', 'TransactionRepository', 'TransactionProcessor'],
 })
 export class InfraestructureModule {}
