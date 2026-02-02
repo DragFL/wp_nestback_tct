@@ -1,3 +1,5 @@
+import { Product } from "./Product";
+
 export enum TransactionStatus {
   PENDING = 'PENDING',
   SUCCESS = 'SUCCESS',
@@ -6,7 +8,7 @@ export enum TransactionStatus {
 
 export class Transaction {
   id: string;
-  productId: string;
+  products: Product[];
   amount: number;
   status: TransactionStatus;
   paymentSourceId?: string;
@@ -15,7 +17,7 @@ export class Transaction {
 
   constructor(
     id: string,
-    productId: string,
+    products: Product[],
     amount: number,
     status: TransactionStatus,
     createdAt: Date,
@@ -23,7 +25,7 @@ export class Transaction {
     paymentSourceId?: string,
   ) {
     this.id = id;
-    this.productId = productId;
+    this.products = products;
     this.amount = amount;
     this.status = status;
     this.createdAt = createdAt;

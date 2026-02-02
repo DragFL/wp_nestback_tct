@@ -1,5 +1,5 @@
 export interface CreateTransactionDto {
-  productId: string;
+  products: ProductsTransactionDto[];
   amount: number;
   cardData: TokenizeCardDto;
   email:string;
@@ -13,4 +13,9 @@ export interface TokenizeCardDto {
   exp_month: string;
   exp_year: string;
   card_holder: string;
+}
+
+export class ProductsTransactionDto {
+    productId: number;
+    quantity: number;
 }
